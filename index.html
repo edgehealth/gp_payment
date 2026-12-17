@@ -44,8 +44,10 @@ header{color:#fff;background:radial-gradient(60% 90% at 100% 0%,rgba(14,85,222,.
 .eb{color:#F2A7CB;margin:0 0 6px}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:300;margin:0 0 12px;max-width:16em}
 header p.lead{max-width:44em;margin:0;color:#dedcf0}
-.quad{position:absolute;right:24px;top:24px;width:150px;height:150px;display:grid;grid-template-columns:repeat(3,1fr);opacity:.9}
-@media(max-width:760px){.quad{display:none}}
+header .wrap{position:relative}
+.quad{position:absolute;right:24px;top:0;width:100px;height:100px;display:grid;grid-template-columns:repeat(2,1fr)}
+.quad i{border-bottom-left-radius:100%}
+@media(max-width:760px){.quad{width:64px;height:64px}}
 main{padding:28px 0 40px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
 h2{font-size:22px;font-weight:400;margin:0 0 4px}
@@ -106,11 +108,10 @@ footer a{color:#F2A7CB}
   <p class="eb">The Carr-Hill formula, made simple</p>
   <h1>How is your GP practice paid?</h1>
   <p class="lead">Describe a practice and see how the formula turns its patients into a weighted list and a yearly payment, and how that compares with the work those patients bring.</p>
- </div>
- <div class="quad" aria-hidden="true">
-  <i></i><i style="background:#9CDAFF;border-top-left-radius:100%"></i><i style="background:#0E55DE;border-top-left-radius:100%"></i>
-  <i style="background:#B62A8E;border-top-left-radius:100%"></i><i style="background:#E54F96;border-bottom-right-radius:100%"></i><i style="background:#38B5FF;border-top-left-radius:100%"></i>
-  <i></i><i style="background:#F2A7CB;border-bottom-left-radius:100%"></i><i style="background:#B62A8E;border-bottom-right-radius:100%"></i>
+  <div class="quad" aria-hidden="true">
+   <i style="background:#E54F96"></i><i style="background:#F2A7CB"></i>
+   <i style="background:#B62A8E"></i><i style="background:#E54F96"></i>
+  </div>
  </div>
 </header>
 
