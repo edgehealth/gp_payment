@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How is your GP practice paid?</title>
+<meta name="description" content="An interactive toy model of the Carr-Hill formula, which shares out core funding to GP practices in England. Adjust a practice's list size, age mix, illness, new registrations, care home residents, rurality and staff costs, and see its weighted list, yearly payment, expected appointments and funding per appointment.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16142b);--ink:light-dark(#242140,#f2f1fa);--mute:light-dark(#5d5a78,#b9b6d3);--card:light-dark(#F0F0F5,#24213f);--line:light-dark(#dcdbe6,#3a3660);--blue:light-dark(#0E55DE,#5b93ff);--pink:light-dark(#B62A8E,#F2A7CB);--navy:#242140}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",Arial,sans-serif;font-weight:300;overflow-x:clip}
+b,strong{font-weight:700}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{color:#fff;background:radial-gradient(60% 90% at 100% 0%,rgba(14,85,222,.6),transparent 70%),radial-gradient(50% 80% at 0% 100%,rgba(182,42,142,.45),transparent 70%),#242140;padding:28px 0 34px;position:relative;overflow:hidden}
+.logo{display:block;width:132px;height:49px;color:#fff;margin-bottom:26px}
+.eb{color:#F2A7CB;margin:0 0 6px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:300;margin:0 0 12px;max-width:16em}
+header p.lead{max-width:44em;margin:0;color:#dedcf0}
+.quad{position:absolute;right:24px;top:24px;width:150px;height:150px;display:grid;grid-template-columns:repeat(3,1fr);opacity:.9}
+@media(max-width:760px){.quad{display:none}}
+main{padding:28px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;font-weight:400;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.ctl{padding:16px 0;border-top:1px solid var(--line)}
+.ctl label,.ctl .lab{display:flex;justify-content:space-between;gap:12px;font-weight:400}
+.ctl output{font-weight:700;color:var(--blue);white-space:nowrap}
+.ctl small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:#0E55DE;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{font:inherit;font-size:15px;font-weight:400;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:40px;padding:9px 16px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#242140;color:#fff;border-color:#242140}
+:root[data-theme=dark] .chips button[aria-pressed=true]{background:#0E55DE;border-color:#0E55DE}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #E54F96;outline-offset:2px}
+.ages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;align-items:end;height:120px}
+.ages div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12.5px;color:var(--mute)}
+.ages i{display:block;background:var(--blue);border-top-right-radius:14px;min-height:2px}
+.ages div:nth-child(n+5) i{background:var(--pink)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--blue);font-weight:400;min-height:44px;display:flex;align-items:center}
+.fine label{font-weight:300;font-size:14.5px}
+.fine input[type=range]{height:34px}
+.res{position:sticky;top:16px}
+@media(max-width:900px){.res{position:static}}
+.big{background:#242140;color:#fff;border-radius:22px;padding:24px 26px;background-image:radial-gradient(70% 90% at 100% 0%,rgba(14,85,222,.55),transparent 70%)}
+.big .k{color:#F2A7CB;margin:0}
+.big .v{font-size:clamp(40px,6vw,56px);line-height:1.05;font-weight:300;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.big .d{margin:0;color:#dedcf0;font-size:15px}
+.big .d b{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:480px){.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fig{background:var(--card);border-radius:16px;padding:14px 16px}
+.fig .n{font-size:24px;font-weight:400;font-variant-numeric:tabular-nums;display:block}
+.fig .t{font-size:13.5px;color:var(--mute);line-height:1.35;display:block}
+.gap{margin-top:12px;border-radius:16px;padding:14px 18px;border:1.5px solid var(--pink);font-size:15px}
+.gap b{color:var(--pink)}
+.bars{margin-top:22px}
+.bars h3{font-size:16px;font-weight:700;margin:0 0 2px}
+.bars p{margin:0 0 10px;font-size:13.5px;color:var(--mute)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14.5px;padding:5px 0}
+.track{position:relative;height:18px;background:var(--card);border-radius:4px}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--mute)}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px}
+.row .x{text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+.notes{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;font-size:14px;color:var(--mute);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes h3{font-size:15px;color:var(--ink);margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+footer{background:#242140;color:#dedcf0;padding:22px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+footer .logo{margin:0;width:110px;height:40px}
+footer a{color:#F2A7CB}
+.reset{font:inherit;font-size:14px;background:none;border:0;color:var(--blue);cursor:pointer;min-height:44px;padding:0}
+@media(prefers-reduced-motion:no-preference){.ages i,.track i{transition:all .25s ease}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 156.850 57.689" fill="currentColor"><path fill-rule="nonzero" d="M69.421 5.894L80.902 5.894L80.902 8.343L72.039 8.343L72.039 15.013L80.256 15.013L80.256 17.320L72.039 17.320L72.039 24.411L80.902 24.411L80.902 26.831L69.421 26.831L69.421 5.894"/><path fill-rule="nonzero" d="M83.913 19.233C83.913 14.336 87.234 11.269 90.836 11.269C92.947 11.269 95.057 12.337 96.099 14.252L96.099 4.318L98.687 4.318L98.687 26.831L96.577 26.831L96.268 24.045C95.113 26.099 93.003 27.169 90.836 27.169C87.262 27.169 83.913 24.073 83.913 19.233M91.371 24.749C94.044 24.749 96.154 22.498 96.154 19.204C96.154 15.940 94.044 13.689 91.371 13.689C88.641 13.689 86.502 15.940 86.502 19.233C86.502 22.498 88.641 24.749 91.371 24.749"/><path fill-rule="nonzero" d="M114.726 14.251L115.035 11.606L117.146 11.606L117.146 25.592C117.146 30.518 113.628 33.078 109.660 33.078C107.606 33.078 105.552 32.374 103.976 31.193L103.976 28.406C105.552 29.841 107.522 30.658 109.548 30.658C112.277 30.658 114.557 28.829 114.557 26.016L114.557 23.707C113.431 25.479 111.462 26.577 109.323 26.577C105.721 26.577 102.400 23.509 102.400 18.951C102.400 14.421 105.749 11.296 109.323 11.296C111.490 11.296 113.572 12.337 114.726 14.251M109.829 24.214C112.531 24.214 114.641 21.934 114.641 18.867C114.641 15.855 112.531 13.689 109.829 13.689C107.128 13.689 105.017 15.939 105.017 18.980C105.017 21.962 107.128 24.214 109.829 24.214"/><path fill-rule="nonzero" d="M120.915 19.289C120.915 14.364 124.320 11.268 128.260 11.268C131.862 11.268 134.817 13.914 134.817 18.923C134.817 19.373 134.789 19.739 134.732 20.077L123.448 20.077C123.814 23.088 125.952 24.918 128.823 24.918C130.568 24.918 132.369 24.269 133.945 22.919L133.945 25.479C132.396 26.606 130.595 27.168 128.626 27.168C123.898 27.168 120.915 23.989 120.915 19.289M132.312 18.135C132.256 14.983 130.314 13.520 128.232 13.520C125.897 13.520 123.842 15.293 123.448 18.135L132.312 18.135"/><path fill-rule="nonzero" d="M83.098 43.634L72.039 43.634L72.039 53.033L69.421 53.033L69.421 32.096L72.039 32.096L72.039 41.186L83.098 41.186L83.098 32.096L85.716 32.096L85.716 53.033L83.098 53.033L83.098 43.634"/><path fill-rule="nonzero" d="M89.850 45.491C89.850 40.567 93.255 37.470 97.195 37.470C100.797 37.470 103.752 40.116 103.752 45.125C103.752 45.575 103.724 45.941 103.667 46.280L92.383 46.280C92.749 49.291 94.887 51.120 97.758 51.120C99.503 51.120 101.304 50.472 102.880 49.121L102.880 51.683C101.332 52.808 99.530 53.371 97.561 53.371C92.833 53.371 89.850 50.191 89.850 45.491M101.248 44.337C101.191 41.186 99.249 39.722 97.167 39.722C94.832 39.722 92.777 41.495 92.383 44.337L101.248 44.337"/><path fill-rule="nonzero" d="M106.480 45.435C106.480 40.567 109.829 37.471 113.403 37.471C115.598 37.471 117.652 38.568 118.806 40.623L118.835 40.623L119.144 37.810L121.254 37.810L121.254 53.033L119.144 53.033L118.835 50.247L118.806 50.247C117.652 52.302 115.598 53.371 113.403 53.371C109.829 53.371 106.480 50.247 106.480 45.435M113.938 50.952C116.611 50.952 118.750 48.700 118.750 45.407C118.750 42.143 116.611 39.892 113.938 39.892C111.208 39.892 109.098 42.143 109.098 45.435C109.098 48.700 111.208 50.952 113.938 50.952"/><path fill-rule="nonzero" d="M126.038 30.520L128.626 30.520L128.626 53.033L126.038 53.033Z"/><path fill-rule="nonzero" d="M136.588 37.810L140.950 37.810L140.950 40.060L136.588 40.060L136.588 47.602C136.588 49.966 137.995 50.952 139.937 50.952C140.359 50.952 140.810 50.895 141.288 50.810L141.288 53.062C141.007 53.119 140.331 53.231 139.487 53.231C136.194 53.231 134.055 51.261 134.055 47.716L134.055 40.060L131.776 40.060L131.776 37.810L134.112 37.810L134.112 34.235L136.588 34.235L136.588 37.810"/><path fill-rule="nonzero" d="M146.972 39.638L146.999 39.638C147.872 38.344 149.504 37.471 151.362 37.471C154.711 37.471 156.850 39.386 156.850 42.959L156.850 53.034L154.260 53.034L154.260 43.860C154.260 41.186 153.106 39.892 150.770 39.892C148.745 39.892 146.972 41.074 146.972 43.606L146.972 53.034L144.383 53.034L144.383 30.520L146.972 30.520L146.972 39.638"/><path fill-rule="nonzero" d="M49.035 0.000L0.000 0.000L0.000 49.035C0.000 53.814 3.874 57.689 8.653 57.689L57.688 57.689L57.688 8.653C57.688 3.874 53.814 0.000 49.035 0.000M26.323 33.978L22.161 33.978C17.876 33.978 15.793 35.680 15.793 39.182C15.793 42.697 17.862 44.407 22.117 44.407L23.835 44.407L23.835 37.270L26.323 37.270L26.323 46.830L22.225 46.830C16.514 46.830 13.239 44.050 13.239 39.203C13.239 34.342 16.514 31.555 22.225 31.555L26.323 31.555L26.323 33.978M26.323 13.514L17.615 13.514L17.615 17.343L25.848 17.343L25.848 19.745L17.615 19.745L17.615 23.942L26.323 23.942L26.323 26.365L15.127 26.365L15.127 11.090L26.323 11.090L26.323 13.514M42.819 46.830L31.623 46.830L31.623 44.407L40.331 44.407L40.331 40.577L32.098 40.577L32.098 38.175L40.331 38.175L40.331 33.978L31.623 33.978L31.623 31.555L42.819 31.555L42.819 46.830M35.721 26.365L31.623 26.365L31.623 23.942L35.786 23.942C40.070 23.942 42.153 22.240 42.153 18.738C42.153 15.223 40.084 13.514 35.829 13.514L34.111 13.514L34.111 20.649L31.623 20.649L31.623 11.090L35.721 11.090C41.432 11.090 44.707 13.870 44.707 18.717C44.707 23.578 41.432 26.365 35.721 26.365"/></symbol></defs></svg>
+<header>
+ <div class="wrap">
+  <svg class="logo" viewBox="0 0 156.850 57.689" role="img" aria-label="Edge Health"><use href="#logo"/></svg>
+  <p class="eb">The Carr-Hill formula, made simple</p>
+  <h1>How is your GP practice paid?</h1>
+  <p class="lead">Describe a practice and see how the formula turns its patients into a weighted list and a yearly payment, and how that compares with the work those patients bring.</p>
+ </div>
+ <div class="quad" aria-hidden="true">
+  <i></i><i style="background:#9CDAFF;border-top-left-radius:100%"></i><i style="background:#0E55DE;border-top-left-radius:100%"></i>
+  <i style="background:#B62A8E;border-top-left-radius:100%"></i><i style="background:#E54F96;border-bottom-right-radius:100%"></i><i style="background:#38B5FF;border-top-left-radius:100%"></i>
+  <i></i><i style="background:#F2A7CB;border-bottom-left-radius:100%"></i><i style="background:#B62A8E;border-bottom-right-radius:100%"></i>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="grid">
+  <section aria-labelledby="h-in">
+   <h2 id="h-in">Your practice</h2>
+   <p class="sub">Move the sliders. Everything updates as you go. <button class="reset" id="reset" type="button">Reset to an average practice</button></p>
+
+   <div class="ctl">
+    <label for="list">Registered patients <output id="o-list"></output></label>
+    <input type="range" id="list" min="2000" max="30000" step="250" value="9000">
+    <small>The average practice in England has around 10,000.</small>
+   </div>
+
+   <div class="ctl">
+    <span class="lab">Age mix <output id="o-age"></output></span>
+    <div class="chips" id="presets" role="group" aria-label="Age mix presets"></div>
+    <div class="ages" id="ages" aria-hidden="true"></div>
+    <details class="fine"><summary>Fine-tune the age mix</summary><div id="fine"></div></details>
+   </div>
+
+   <div class="ctl">
+    <label for="ill">Recorded illness and mortality <output id="o-ill"></output></label>
+    <input type="range" id="ill" min="80" max="130" step="1" value="100">
+    <small>Compared with England (100). Higher in areas with more long-term illness and earlier deaths.</small>
+   </div>
+
+   <div class="ctl">
+    <label for="hid">Illness that never gets recorded <output id="o-hid"></output></label>
+    <input type="range" id="hid" min="0" max="25" step="1" value="0">
+    <small>Need that is real but not in the data, often higher in deprived areas. The formula cannot see it.</small>
+   </div>
+
+   <div class="ctl">
+    <label for="turn">New registrations each year <output id="o-turn"></output></label>
+    <input type="range" id="turn" min="3" max="40" step="1" value="9">
+    <small>New patients take more work in their first year. High in student and city areas.</small>
+   </div>
+
+   <div class="ctl">
+    <label for="care">Patients living in care homes <output id="o-care"></output></label>
+    <input type="range" id="care" min="0" max="5" step="0.1" value="0.7">
+   </div>
+
+   <div class="ctl">
+    <span class="lab">Where you are</span>
+    <div class="chips" id="rural" role="group" aria-label="Rurality"></div>
+    <div class="chips" id="mff" role="group" aria-label="Local staff costs"></div>
+   </div>
+  </section>
+
+  <section class="res" aria-labelledby="h-out" aria-live="polite">
+   <h2 id="h-out" class="sr" style="position:absolute;left:-9999px">Results</h2>
+   <div class="big">
+    <p class="k">Estimated global sum payment</p>
+    <p class="v" id="pay">£0</p>
+    <p class="d" id="payd"></p>
+   </div>
+   <div class="figs">
+    <div class="fig"><span class="n" id="wl"></span><span class="t">weighted patients</span></div>
+    <div class="fig"><span class="n" id="appts"></span><span class="t">appointments a year, estimated</span></div>
+    <div class="fig"><span class="n" id="ppa"></span><span class="t">paid per appointment</span></div>
+   </div>
+   <div class="gap" id="gap" hidden></div>
+   <div class="bars">
+    <h3>What moves the payment</h3>
+    <p>Each adjustment compared with an average practice. Right of the line pays more.</p>
+    <div id="bars"></div>
+   </div>
+  </section>
+ </div>
+
+ <div class="notes">
+  <div>
+   <h3>How the model works</h3>
+   <ul>
+    <li>Each patient is weighted by age and sex using the published Carr-Hill workload index (a man aged 5 to 14 = 1, a woman aged 85+ = 6.72).</li>
+    <li>The list is then adjusted for recorded illness and mortality, new registrations (1.46 times the work in year one), care home residents (1.43), rurality and local staff costs.</li>
+    <li>The weighted list is scaled so an average practice's weighted list equals its real list, then paid at £123.34 per weighted patient (2025/26).</li>
+    <li>Appointments assume around 5.5 a year for an average patient (all staff), rising with the same workload weights.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>What it is not</h3>
+   <ul>
+    <li>A simplified toy for understanding the formula, not the official calculation or a forecast of any practice's income.</li>
+    <li>The illness, rurality and staff cost adjustments are approximations of the real indices, and the global sum is only around half of practice income (QOF, enhanced services and PCN funding are separate).</li>
+    <li>Sources: Carr-Hill workload index (GMS global sum allocation formula); NHS England, 2025/26 GP contract; <a href="https://www.york.ac.uk/media/healthsciences/images/research/prepare/reportsandtheircoverimages/Reviewing-Primary-Care-Funding.pdf">Reviewing Primary Care Funding and the Carr-Hill Formula</a>, Universities of Manchester and York, 2026.</li>
+   </ul>
+  </div>
+ </div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <svg class="logo" viewBox="0 0 156.850 57.689" role="img" aria-label="Edge Health"><use href="#logo"/></svg>
+  <span>Built by Edge Health. Want to understand what a new formula could mean for your practice, PCN or ICB? <a href="https://www.edgehealth.co.uk">edgehealth.co.uk</a></span>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RATE=123.34, APPTS=5.5;
+const BANDS=['0-4','5-14','15-44','45-64','65-74','75-84','85+'];
+const WM=[3.97,1,1.02,2.15,4.19,5.18,6.27], WF=[3.64,1.04,2.19,3.36,4.9,6.56,6.72];
+const FEM=[.49,.49,.5,.505,.52,.55,.64];
+const PRESETS={
+ 'England average':[5.1,11.9,39.3,25.4,9.6,6.3,2.4],
+ 'Young city':[6.5,9.5,56,19.5,4.5,3,1],
+ 'Student town':[2.5,5,70,14,4.5,3,1],
+ 'Older coastal':[3.5,9,27,28,16.5,11.5,4.5]
+};
+const RURAL=[['Urban',1],['Rural town',1.02],['Remote rural',1.06]];
+const MFF=[['Most of England',1],['Outer London',1.07],['Inner London',1.13]];
+const idx=s=>{const t=s.reduce((a,b)=>a+b,0);return s.reduce((a,p,i)=>a+p/t*(FEM[i]*WF[i]+(1-FEM[i])*WM[i]),0)};
+const NAT=idx(PRESETS['England average']);
+let ages=[...PRESETS['England average']], rural=0, mff=0;
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const num=n=>Math.round(n).toLocaleString('en-GB');
+
+$('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('');
+$('rural').innerHTML=RURAL.map((r,i)=>`<button type="button" data-r="${i}">${r[0]}</button>`).join('');
+$('mff').innerHTML=MFF.map((r,i)=>`<button type="button" data-m="${i}">${r[0]}</button>`).join('');
+$('fine').innerHTML=BANDS.map((b,i)=>`<label for="a${i}">Aged ${b} <output id="oa${i}"></output></label><input type="range" id="a${i}" min="0" max="70" step="0.5">`).join('');
+
+function syncAges(){BANDS.forEach((b,i)=>$('a'+i).value=ages[i])}
+function draw(){
+ const list=+$('list').value, ill=+$('ill').value/100, hid=+$('hid').value/100, turn=+$('turn').value/100, care=+$('care').value/100;
+ const t=ages.reduce((a,b)=>a+b,0)||1, sh=ages.map(a=>a/t);
+ const fAge=idx(ages)/NAT;
+ const fTurn=(1+.46*turn)/(1+.46*.09);
+ const fCare=(1+.43*care)/(1+.43*.007);
+ const fRur=RURAL[rural][1], fMff=MFF[mff][1];
+ const work=fAge*ill*fTurn*fCare;
+ const wl=list*work*fRur*fMff, pay=wl*RATE;
+ const appts=list*work*APPTS*(1+hid);
+ $('o-list').textContent=num(list);
+ $('o-ill').textContent=Math.round(ill*100);
+ $('o-hid').textContent=Math.round(hid*100)+'%';
+ $('o-turn').textContent=Math.round(turn*100)+'%';
+ $('o-care').textContent=(care*100).toFixed(1)+'%';
+ const old=sh[4]+sh[5]+sh[6];
+ $('o-age').textContent=Math.round(old*100)+'% aged 65+';
+ $('ages').innerHTML=BANDS.map((b,i)=>`<div><i style="height:${Math.min(100,sh[i]*140)}%"></i>${b}</div>`).join('');
+ BANDS.forEach((b,i)=>$('oa'+i).textContent=Math.round(sh[i]*100)+'%');
+ document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',PRESETS[e.dataset.p].every((v,i)=>v===ages[i])));
+ document.querySelectorAll('[data-r]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.r===rural));
+ document.querySelectorAll('[data-m]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.m===mff));
+ $('pay').textContent=gbp(pay);
+ const avg=list*RATE, diff=pay-avg;
+ $('payd').innerHTML=`a year, or <b>${gbp(pay/list)}</b> per registered patient. That is <b>${gbp(Math.abs(diff))} ${diff>=0?'more':'less'}</b> than an average practice of the same size.`;
+ $('wl').textContent=num(wl);
+ $('appts').textContent=num(appts);
+ $('ppa').textContent='£'+(pay/appts).toFixed(2);
+ const g=$('gap');
+ if(hid>0){const miss=list*work*APPTS*hid;g.hidden=false;g.innerHTML=`<b>${num(miss)} appointments a year</b> come from illness the formula cannot see. Paying for them at this practice's rate would take another <b>${gbp(miss*pay/(list*work*APPTS))}</b>.`}else g.hidden=true;
+ const F=[['Age and sex',fAge],['Illness',ill],['New patients',fTurn],['Care homes',fCare],['Rurality',fRur],['Staff costs',fMff]];
+ $('bars').innerHTML=F.map(([n,f])=>{const d=Math.max(-.5,Math.min(.5,(f-1)*1.0)),w=Math.abs(d)*100,l=d<0?50-w:50;return `<div class="row"><span>${n}</span><span class="track"><i style="left:${l}%;width:${Math.max(w,.6)}%;background:${d<0?'#E54F96':'#0E55DE'}"></i></span><span class="x">${f>=1?'+':'−'}${Math.abs(Math.round((f-1)*100))}%</span></div>`}).join('');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){ages=[...PRESETS[b.dataset.p]];syncAges()}
+ else if(b.dataset.r!==undefined)rural=+b.dataset.r;
+ else if(b.dataset.m!==undefined)mff=+b.dataset.m;
+ else if(b.id==='reset'){ages=[...PRESETS['England average']];rural=0;mff=0;$('list').value=9000;$('ill').value=100;$('hid').value=0;$('turn').value=9;$('care').value=.7;syncAges()}
+ else return;
+ draw();
+});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^a(\d)$/);if(m)ages[+m[1]]=+e.target.value;draw()});
+syncAges();draw();
+}
+</script>
+</body>
+</html>
